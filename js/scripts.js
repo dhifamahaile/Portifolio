@@ -1,61 +1,22 @@
 /*!
- * Start Bootstrap - Grayscale v7.0.6 (https://startbootstrap.com/theme/grayscale)
- * Copyright 2013-2023 Start Bootstrap
- * Licensed under MIT (https://github.com/StartBootstrap/startbootstrap-grayscale/blob/master/LICENSE)
+ * Start Bootstrap - Grayscale (customized)
+ * Licensed under MIT
  */
-//
-// Scripts
-//
 
-window.addEventListener("DOMContentLoaded", (event) => {
-  //
-});
-
-// Animate elements when they enter viewport
-const animateOnScroll = () => {
-  const elements = document.querySelectorAll(".animate-on-scroll");
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          // observer.unobserve(entry.target); // uncomment if you want one-time animation
-        }
-      });
-    },
-    {
-      threshold: 0.15,
-      rootMargin: "0px 0px -10% 0px",
-    }
-  );
-
-  elements.forEach((el) => observer.observe(el));
-};
-
-// Run when page loads + after content is ready
-window.addEventListener("DOMContentLoaded", () => {
-  // Navbar shrink function
-  var navbarShrink = function () {
-    const navbarCollapsible = document.body.querySelector("#mainNav");
-    if (!navbarCollapsible) {
-      return;
-    }
-    if (window.scrollY === 0) {
-      navbarCollapsible.classList.remove("navbar-shrink");
-    } else {
-      navbarCollapsible.classList.add("navbar-shrink");
+document.addEventListener("DOMContentLoaded", () => {
+  // Navbar shrink
+  const navbarShrink = () => {
+    const navbar = document.querySelector("#mainNav");
+    if (navbar) {
+      navbar.classList.toggle("navbar-shrink", window.scrollY > 0);
     }
   };
 
-  // Shrink the navbar
   navbarShrink();
+  window.addEventListener("scroll", navbarShrink);
 
-  // Shrink the navbar when page is scrolled
-  document.addEventListener("scroll", navbarShrink);
-
-  // Activate Bootstrap scrollspy on the main nav element
-  const mainNav = document.body.querySelector("#mainNav");
+  // ScrollSpy
+  const mainNav = document.querySelector("#mainNav");
   if (mainNav) {
     new bootstrap.ScrollSpy(document.body, {
       target: "#mainNav",
@@ -63,22 +24,114 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Collapse responsive navbar when toggler is visible
-  const navbarToggler = document.body.querySelector(".navbar-toggler");
-  const responsiveNavItems = [].slice.call(
-    document.querySelectorAll("#navbarResponsive .nav-link")
-  );
-  responsiveNavItems.map(function (responsiveNavItem) {
-    responsiveNavItem.addEventListener("click", () => {
+  // Collapse responsive navbar on link click
+  const navbarToggler = document.querySelector(".navbar-toggler");
+  document.querySelectorAll("#navbarResponsive .nav-link").forEach((item) => {
+    item.addEventListener("click", () => {
       if (window.getComputedStyle(navbarToggler).display !== "none") {
         navbarToggler.click();
       }
     });
   });
 
-  // Start animation observer
-  animateOnScroll();
-});
+  // Animate on scroll
+  const animateOnScroll = () => {
+    const elements = document.querySelectorAll(".animate-on-scroll");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            // observer.unobserve(entry.target); // uncomment for one-time animation
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
+    );
+    elements.forEach((el) => observer.observe(el));
+  };
 
-// Also re-check when window is resized (sometimes needed)
-window.addEventListener("resize", animateOnScroll);
+  animateOnScroll();
+
+  // Form handling: validation + AJAX submit
+  // Form handling: validation + AJAX submit
+  const form = document.querySelector(".form-signup");
+  if (form) {
+    const emailInput = form.querySelector('input[type="email"]');
+
+    // Reliable email regex
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Reuse or create message div
+      let messageDiv = form.querySelector("#form-message");
+      if (!messageDiv) {
+        messageDiv = document.createElement("div");
+        messageDiv.id = "form-message";
+        messageDiv.className = "mt-3 fw-bold"; // already bold
+        form.appendChild(messageDiv);
+      }
+
+      // Reset styles and content
+      messageDiv.textContent = "";
+      messageDiv.className = "mt-3 fw-bold";
+
+      const emailValue = emailInput.value.trim();
+
+      // Validation
+      if (!emailValue) {
+        messageDiv.textContent = "Please enter your email address.";
+        messageDiv.style.color = "#dc3545"; // deep red
+        emailInput.focus();
+        return;
+      }
+
+      if (!emailRegex.test(emailValue)) {
+        messageDiv.textContent = "Please enter a valid email address.";
+        messageDiv.style.color = "#dc3545"; // deep red
+        emailInput.focus();
+        return;
+      }
+
+      // Submission
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+
+        if (response.ok) {
+          messageDiv.textContent = "Message sent successfully!";
+          messageDiv.style.color = "#198754"; // Bootstrap success green
+          form.reset();
+        } else {
+          throw new Error();
+        }
+      } catch {
+        messageDiv.textContent = "Error sending message. Please try again.";
+        messageDiv.style.color = "#dc3545"; // deep red for network errors too
+      }
+
+      // Auto-clear after 5 seconds
+      setTimeout(() => {
+        messageDiv.textContent = "";
+        messageDiv.style.color = "";
+      }, 5000);
+    });
+
+    // Real-time feedback
+    emailInput.addEventListener("input", () => {
+      if (
+        emailInput.value.trim() &&
+        !emailRegex.test(emailInput.value.trim())
+      ) {
+        emailInput.classList.add("is-invalid");
+      } else {
+        emailInput.classList.remove("is-invalid");
+      }
+    });
+  }
+});
